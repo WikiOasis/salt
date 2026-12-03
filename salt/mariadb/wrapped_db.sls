@@ -37,7 +37,7 @@ wrapped_db_grant:
         "GRANT ALL PRIVILEGES ON {{ db_name }}.* TO '{{ db_user }}'@'%';
         FLUSH PRIVILEGES;"
     - unless: >
-        mysql -N -e "SHOW GRANTS FOR '{{ db_user }}'@'%';" | grep -qF 'ON `{{ db_name }}`.*'
+        mysql -N -e "SHOW GRANTS FOR '{{ db_user }}'@'%';" | grep -qF 'GRANT ALL PRIVILEGES ON `{{ db_name }}`.*'
     - require:
       - cmd: wrapped_db
       - cmd: tsportal_db_user

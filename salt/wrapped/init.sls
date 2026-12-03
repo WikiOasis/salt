@@ -17,6 +17,7 @@ include:
 {%- set p = salt['pillar.get']('wrapped', {}) %}
 {%- set path = p.get('path', '/srv/wrapped') %}
 {%- set import_dir = p.get('import_dir', '/srv/wrapped-import') %}
+{%- set php = '/usr/bin/php' ~ salt['pillar.get']('php:version', '8.4') %}
 
 {{ path }}:
   file.directory:
@@ -63,6 +64,21 @@ wrapped-writable:
     - makedirs: True
     - require:
       - file: {{ path }}
+
+# slop runs `artisan optimize` after every deploy, which caches the .env.
+# Re-cache whenever salt rewrites it (a year bump, a rotated TSPortal DB
+# password) so the change takes effect without a redeploy. Skipped before the
+# first deploy, when there is no artisan to run yet.
+wrapped-optimize:
+  cmd.run:
+    - name: {{ php }} {{ path }}/artisan optimize
+    - runas: www-data
+    - cwd: {{ path }}
+    - onlyif: test -f {{ path }}/artisan
+    - onchanges:
+      - file: {{ path }}/.env
+    - require:
+      - file: wrapped-writable
 
 # Group-writable by www-data so anyone in the group can drop the year's .sql
 # files in without sudo; the import itself runs as www-data.

@@ -17,8 +17,9 @@ wrapped:
   repo: https://github.com/WikiOasis/Wrapped.git
   rev: main
 
-  # Which year the app shows. Bump this (and re-run the state) when the next
-  # year's export has been imported; nothing else needs to change.
+  # Which year the app shows. Bump this and apply `wrapped` on apps* once the
+  # next year's export has been imported. The state re-runs `artisan
+  # optimize` whenever the .env changes, so the cached config picks it up.
   year: 2026
 
   # /demo plays the story with the Figma mock-up data to anyone. Handy on a
