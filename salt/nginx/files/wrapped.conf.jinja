@@ -1,0 +1,89 @@
+{%- set p = salt['pillar.get']('wrapped', {}) %}
+{%- set path = p.get('path', '/srv/wrapped') %}
+{%- set domain = p.get('domain', 'wrapped.wikioasis.org') %}
+{%- set php = salt['pillar.get']('php', {}) %}
+{%- set version = php.get('version', '8.4') %}
+{%- set fpm = php.get('fpm', {}) %}
+{%- set listen = fpm.get('listen', '') or ('/run/php/php' ~ version ~ '-fpm.sock') %}
+# salt managed, do not modify manually — see salt/wrapped for the app itself.
+#
+# WikiOasis Wrapped, the end-of-year story. A Laravel + Inertia SPA: everything
+# the browser loads after the first page is either a hashed asset under
+# /build/ or an Inertia JSON response from index.php.
+
+server {
+  listen 80;
+  listen [::]:80;
+
+  server_name {{ domain }};
+  root        {{ path }}/public;
+
+  index index.php;
+  charset utf-8;
+
+  # Nothing is uploaded; the only POST is sign-out.
+  client_max_body_size 1m;
+
+  location ~ ^/(storage|bootstrap|vendor)/ {
+    return 404;
+  }
+
+  location ~ /\. {
+    deny all;
+  }
+
+  # Vite's output, fonts included (they are self-hosted at build time). Every
+  # file name carries a content hash, so it can be cached forever.
+  location ^~ /build/ {
+    try_files $uri =404;
+    expires 1y;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+
+  location = /favicon.ico {
+    try_files $uri =204;
+    access_log off;
+    log_not_found off;
+  }
+
+  location = /robots.txt {
+    try_files $uri =404;
+    access_log off;
+    log_not_found off;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.php?$query_string;
+  }
+
+  location ~ \.php$ {
+    fastcgi_pass             unix:{{ listen }};
+    fastcgi_index            index.php;
+    fastcgi_param            REDIRECT_STATUS    200;
+    fastcgi_param            SCRIPT_FILENAME    $document_root$fastcgi_script_name;
+    fastcgi_param            QUERY_STRING       $query_string;
+    fastcgi_param            REQUEST_METHOD     $request_method;
+    fastcgi_param            CONTENT_TYPE       $content_type;
+    fastcgi_param            CONTENT_LENGTH     $content_length;
+    fastcgi_param            SCRIPT_NAME        $fastcgi_script_name;
+    fastcgi_param            REQUEST_URI        $request_uri;
+    fastcgi_param            DOCUMENT_URI       $document_uri;
+    fastcgi_param            DOCUMENT_ROOT      $document_root;
+    fastcgi_param            GATEWAY_INTERFACE  CGI/1.1;
+    fastcgi_param            SERVER_SOFTWARE    nginx/$nginx_version;
+    fastcgi_param            REMOTE_ADDR        $remote_addr;
+    fastcgi_param            SERVER_NAME        $server_name;
+    fastcgi_param            SERVER_PROTOCOL    $server_protocol;
+    fastcgi_param            HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;
+
+    # Same as safety.conf: TLS ends at Cloudflare and haproxy talks plain HTTP
+    # to this box, so without these PHP builds http:// URLs. That breaks the
+    # OAuth redirect_uri (meta compares it to the registered callback exactly)
+    # and gets the Vite asset tags blocked as mixed content. SERVER_PORT has to
+    # go with HTTPS or Symfony generates https://wrapped.wikioasis.org:80/…
+    fastcgi_param            HTTPS              on;
+    fastcgi_param            SERVER_PORT        443;
+
+    fastcgi_read_timeout     30s;
+  }
+}

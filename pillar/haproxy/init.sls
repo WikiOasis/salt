@@ -46,6 +46,8 @@ haproxy:
           backend: phorge
         - hostname: safety.wikioasis.org
           backend: tsportal
+        - hostname: wrapped.wikioasis.org
+          backend: wrapped
         - hostname: accounts.wikioasis.org
           backend: accounts
         - hostname: accounts.betaoasis.xyz
@@ -185,6 +187,14 @@ haproxy:
         - forwardfor
       track_backend: apps
     phorge:
+      maintenance: false
+      balance: roundrobin
+      options:
+        - forwardfor
+      track_backend: apps
+    # WikiOasis Wrapped (salt/wrapped). Its own backend rather than `apps` so
+    # it can be put in maintenance on its own and gets its own SLO.
+    wrapped:
       maintenance: false
       balance: roundrobin
       options:

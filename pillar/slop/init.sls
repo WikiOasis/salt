@@ -9,6 +9,7 @@ slop:
   build_dirs:
     - /srv/mediawiki-build
     - /srv/tsportal-build
+    - /srv/wrapped-build
     - /srv/jobrunner-build
   live_path: /srv/mediawiki
   php_version: '8.4'
@@ -18,3 +19,4 @@ slop:
     - tsportal-worker
   www_data_commands:
     - /usr/bin/php8.4 /srv/tsportal/artisan *
+    - /usr/bin/php8.4 /srv/wrapped/artisan *

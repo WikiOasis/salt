@@ -75,6 +75,14 @@ monitoring:
         page: true
         haproxy_backend: tsportal
         min_events: 30
+      wrapped:
+        title: Wrapped requests (wrapped.wikioasis.org)
+        objective: 99.5
+        # Seasonal: busy for a few weeks in December, near silent otherwise,
+        # so it tickets rather than pages.
+        page: false
+        haproxy_backend: wrapped
+        min_events: 30
       phorge:
         title: Phorge requests
         objective: 99.5

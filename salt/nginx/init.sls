@@ -107,6 +107,20 @@ logrotate_pkg:
     - require:
       - pkg: nginx
 
+{%- if salt['pillar.get']('wrapped:domain') %}
+# WikiOasis Wrapped (salt/wrapped). Only where pillar/wrapped is assigned, i.e.
+# apps*; the other boxes running this state have no checkout to serve.
+/etc/nginx/conf.d/wrapped.conf:
+  file.managed:
+    - source: salt://nginx/files/wrapped.conf.jinja
+    - template: jinja
+    - user: root
+    - group: root
+    - mode: '0644'
+    - require:
+      - pkg: nginx
+{%- endif %}
+
 /etc/nginx/conf.d/portal.conf:
   file.managed:
     - source: salt://nginx/files/portal.conf.jinja
@@ -135,6 +149,9 @@ nginx_service:
       - file: /etc/nginx/conf.d/shared-domain.conf
       - file: /etc/nginx/conf.d/phorge.conf
       - file: /etc/nginx/conf.d/safety.conf
+      {%- if salt['pillar.get']('wrapped:domain') %}
+      - file: /etc/nginx/conf.d/wrapped.conf
+      {%- endif %}
     - require:
       - pkg: nginx
       - file: /etc/nginx/sites-enabled/default

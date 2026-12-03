@@ -89,6 +89,20 @@ tsportal:
   # OpenRouter API key for LLM requests.
   openrouter_api_key: CHANGE_ME
 
+# WikiOasis Wrapped (salt/wrapped, pillar/wrapped). Read by
+# salt/wrapped/files/wrapped.env.jinja; salt/wrapped/init.sls refuses to
+# write the .env until all three are set. There is no db_password: Wrapped
+# signs in as TSPortal's database user (see mariadb.wrapped_db).
+wrapped:
+  # `php artisan key:generate --show`. Rotating it signs everyone out and
+  # nothing else: Wrapped encrypts nothing at rest.
+  app_key: CHANGE_ME
+  # MediaWiki OAuth 2.0 consumer on meta (confidential client, identity only,
+  # callback https://wrapped.wikioasis.org/auth/callback). The id is not
+  # secret; it lives here to stay next to its secret.
+  oauth_client_id: CHANGE_ME
+  oauth_client_secret: CHANGE_ME
+
 authentik:
   secret_key: CHANGE_ME
   postgres_password: CHANGE_ME
