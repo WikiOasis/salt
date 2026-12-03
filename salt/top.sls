@@ -17,6 +17,7 @@ base:
     - nginx
     - sentry_relay
     - tsportal
+    - wrapped
     - wikioasis_support
     - slop.user
     - monitoring.nrpe_nginx
@@ -36,6 +37,7 @@ base:
     - monitoring.mysqld_exporter
   'db-other-us-east-011*':
     - mariadb.tsportal_db
+    - mariadb.wrapped_db
     - mariadb.wikioasis_support_db
     - mariadb.sal_db
   'metal*':

@@ -10,6 +10,7 @@ base:
       - mediawiki
       - apps
       - tsportal
+      - wrapped
       - wikioasis_support
       - private
    'auth*':
@@ -23,6 +24,7 @@ base:
    'db-other-us-east-011*':
       - mariadb.db-other-us-east-011
       - tsportal
+      - wrapped
       - wikioasis_support
       - sal.db
    'db-pc-us-east-011*':
