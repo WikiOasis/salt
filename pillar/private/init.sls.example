@@ -13,6 +13,18 @@ monitoring:
   # used by the cloudflare_exporter service on the monitoring host.
   cloudflare_exporter_token: CHANGE_ME
 
+haproxy:
+  tls:
+    cert: |
+      -----BEGIN CERTIFICATE-----
+      CHANGE_ME
+      -----END CERTIFICATE-----
+    key: |
+      -----BEGIN PRIVATE KEY-----
+      CHANGE_ME
+      -----END PRIVATE KEY-----
+    origin_pull_ca: ""
+
 notifications:
   discord_webhook_url: https://discord.com/api/webhooks/YOUR_ID/YOUR_TOKEN
   slack_webhook_url: https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK

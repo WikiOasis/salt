@@ -30,7 +30,9 @@ haproxy:
 
   frontends:
     http:
-      bind: '*:80'
+      bind:
+        - '*:80'
+        - '*:443 ssl crt /etc/haproxy/certs/origin.pem alpn h2,http/1.1'
       mode: http
       use_routes: true
       persistent_hosts:

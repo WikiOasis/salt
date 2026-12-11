@@ -2,7 +2,10 @@
 {%- set global_cfg = haproxy.get('global', {}) %}
 {%- set defaults_cfg = haproxy.get('defaults', {}) %}
 {%- set error_codes = haproxy.get('error_pages', {}).get('codes', [400, 403, 404, 405, 408, 410, 413, 425, 429, 500, 501, 502, 503, 504]) %}
-{%- set stats_socket = haproxy.get('stats_socket', '/run/haproxy/admin.sock') %}
+{%- set tls = haproxy.get('tls', {}) %}
+{%- set has_tls = tls.get('cert') and tls.get('key') %}
+{%- set has_origin_pull = has_tls and tls.get('origin_pull_ca') %}
+{%- set stats_socket =haproxy.get('stats_socket', '/run/haproxy/admin.sock') %}
 
 global
     log {{ global_cfg.get('log', '/dev/log local0 info') }}
@@ -11,6 +14,8 @@ global
     user haproxy
     group haproxy
     daemon
+    ssl-default-bind-options {{ global_cfg.get('ssl_bind_options', 'ssl-min-ver TLSv1.2 no-tls-tickets') }}
+    ssl-default-bind-ciphers {{ global_cfg.get('ssl_bind_ciphers', 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305') }}
 
 defaults
     mode {{ defaults_cfg.get('mode', 'http') }}
@@ -24,7 +29,13 @@ defaults
 {%- endfor %}
 {% for name, frontend in haproxy.get('frontends', {}).items() %}
 frontend {{ name }}
-    bind {{ frontend.bind }}
+{%- set binds = [frontend.bind] if frontend.bind is string else frontend.bind %}
+{%- for bind in binds %}
+{%- if has_tls or ' ssl ' not in bind %}
+    bind {{ bind }}{% if has_origin_pull and ' ssl ' in bind %} ca-file /etc/haproxy/certs/origin-pull-ca.pem verify required{% endif %}
+
+{%- endif %}
+{%- endfor %}
     mode {{ frontend.get('mode', defaults_cfg.get('mode', 'http')) }}
 {%- for option in frontend.get('options', []) %}
     option {{ option }}
