@@ -53,7 +53,7 @@ haproxy:
         - hostname: accounts.betaoasis.xyz
           backend: accounts
         - hostname: portal.wikioasis.org
-          backend: apps
+          backend: woportal
         - hostname: id.wikioasis.org
           backend: authentik
       default_backend: mediawiki
@@ -237,6 +237,18 @@ haproxy:
         - name: apps-us-east-021.ovvin.wonet
           host: apps-us-east-021.ovvin.wonet
           port: 3002
+          check: true
+          weight: 1
+          depooled: false
+    woportal:
+      maintenance: true
+      balance: roundrobin
+      options:
+        - forwardfor
+      servers:
+        - name: apps-us-east-021.ovvin.wonet
+          host: apps-us-east-021.ovvin.wonet
+          port: 80
           check: true
           weight: 1
           depooled: false
