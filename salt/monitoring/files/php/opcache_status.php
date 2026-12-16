@@ -40,7 +40,6 @@ function dump_as_prometheus_metric($root, $prefix)
             dump_as_prometheus_metric($value, $prefix.'_'.str_replace('.', '_', $key));
         }
     } else {
-        var_dump($root);
         die('Encountered unsupported value type');
     }
 }
