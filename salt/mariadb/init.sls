@@ -1,6 +1,14 @@
+{%- set version = salt['pillar.get']('mariadb:version', '11.8.10') %}
+
+include:
+  - mariadb.repo
+
 install_mariadb:
   pkg.installed:
     - name: mariadb-server
+    - version: '1:{{ version }}*'
+    - require:
+      - cmd: mariadb_apt_update
 
 /var/log/mysql:
   file.directory:

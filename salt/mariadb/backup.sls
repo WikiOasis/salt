@@ -3,10 +3,15 @@
 {%- set schedule = backup.get('schedule', {}) %}
 {%- if backup and s3.get('bucket') %}
 
+include:
+  - mariadb.repo
+
 mariadb_backup_pkgs:
   pkg.installed:
+    - require:
+      - cmd: mariadb_apt_update
     - pkgs:
-      - mariadb-backup
+      - mariadb-backup: '1:{{ salt['pillar.get']('mariadb:version', '11.8.10') }}*'
       - awscli
       - jq
       - curl

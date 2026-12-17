@@ -1,4 +1,5 @@
 mariadb:
+  version: 11.8.10
   datadir: /var/lib/mysql
   key_buffer_size: 128M
   max_allowed_packet: 1G
