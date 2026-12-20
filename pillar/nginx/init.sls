@@ -135,6 +135,18 @@ nginx:
       location: '8WvWWxjOtB-TJolbD1lre31n7dpu96BQCIQCnQqjlsQxagafLd1LzTwY3s91XafA'
       return: '8WvWWxjOtB-TJolbD1lre31n7dpu96BQCIQCnQqjlsQxagafLd1LzTwY3s91XafA.r54qAqCZSs4xyyeamMffaxyR1FWYVb5OvwUh8EcrhpI'
       database_name: 'lacswiki'
+    nossiawiki:
+      server_name: 'nossia.nya.je'
+      listen: 80
+      location: 'ys2u-Ko94eBBmfaz4va-TSk8rE5trRauaH50b7BdJCOr8g6b70Y6UkxumnOS7vCS'
+      return: 'ys2u-Ko94eBBmfaz4va-TSk8rE5trRauaH50b7BdJCOr8g6b70Y6UkxumnOS7vCS.r54qAqCZSs4xyyeamMffaxyR1FWYVb5OvwUh8EcrhpI'
+      database_name: 'nossiawiki'
+    nuvioarchivewiki:
+      server_name: 'wiki.nuviolabs.nl'
+      listen: 80
+      location: 'ys2u-Ko94eBBmfaz4va-TSk8rE5trRauaH50b7BdJCOr8g6b70Y6UkxumnOS7vCS'
+      return: 'ys2u-Ko94eBBmfaz4va-TSk8rE5trRauaH50b7BdJCOr8g6b70Y6UkxumnOS7vCS.r54qAqCZSs4xyyeamMffaxyR1FWYVb5OvwUh8EcrhpI'
+      database_name: 'nuvioarchivewiki'
     oaklandswiki:
       server_name: 'oaklandswiki.com'
       listen: 80
