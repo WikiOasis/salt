@@ -45,6 +45,7 @@ base:
     - monitoring.nrpe_metal
   'proxy*':
     - haproxy
+    - sysctl.conntrack
     - monitoring.nrpe_haproxy
     - monitoring.haproxy_exporter
     - mwdeploy.retire_proxy
