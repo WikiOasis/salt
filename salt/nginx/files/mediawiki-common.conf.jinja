@@ -21,7 +21,10 @@ add_header Permissions-Policy "{{ permission_policy }}" always;
 {% endif %}
 
 location = /robots.txt {
-  try_files $uri /w/config/robots.php;
+  include fastcgi_params;
+  fastcgi_param SCRIPT_FILENAME $document_root/config/robots.php;
+  fastcgi_param MW_ENV production;
+  fastcgi_pass {{ fpm_listen }};
 }
 
 location = /sitemap.xml {
