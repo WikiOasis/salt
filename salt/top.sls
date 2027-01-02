@@ -2,6 +2,7 @@ base:
   '*':
     - base
     - users
+    - ssh
     - snoopy
     - motd
     - monitoring.nrpe
